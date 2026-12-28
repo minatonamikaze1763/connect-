@@ -16,7 +16,7 @@
 <main class="wrap section workspace">
 <aside class="card"><label for="organization">Organization</label><select id="organization" disabled><option value="">Select an organization</option></select><button id="create" disabled>New organization</button></aside>
 <div><section class="card"><h1 id="workspace-heading">Workspace</h1><p id="status" role="status"></p>
-<nav id="workspace-nav" aria-label="Organization" hidden><a href="#overview">Overview</a><a href="#contacts" id="contacts-link">Contacts</a> <a href="#inbox" id="inbox-link">Inbox</a></nav>
+<nav id="workspace-nav" aria-label="Organization" hidden><a href="#overview">Overview</a><a href="#contacts" id="contacts-link">Contacts</a> <a href="#inbox" id="inbox-link">Inbox</a> <a href="#templates" id="templates-link">Templates</a></nav>
 <dl id="details" hidden><dt>Role</dt><dd id="role"></dd><dt>Status</dt><dd id="state"></dd></dl>
 <section id="contact-metrics" hidden>
 <h2>Contact activity</h2>
@@ -95,6 +95,15 @@
 <label>Reply <textarea name="body" maxlength="4096" required></textarea></label>
 <button type="submit" class="primary">Send reply</button>
 </form>
+</section>
+<section id="templates-workspace" hidden aria-labelledby="templates-heading">
+<h2 id="templates-heading">WhatsApp templates</h2>
+<label for="template-sender">Template sender</label><select id="template-sender"></select>
+<button id="template-sync" type="button" hidden>Synchronize templates</button>
+<p role="status"></p>
+<ul aria-label="Synced templates"></ul>
+<button id="template-previous" type="button" disabled>Previous templates</button>
+<button id="template-next" type="button" disabled>Next templates</button>
 </section>
 </div></main>
 <footer><div class="wrap">NEXT DIMENSION CUSTOMS<nav aria-label="Company and policies"><a href="/pages/contact/">Contact</a><a href="/pages/faq/">FAQ</a><a href="/legal/privacy.html">Privacy Policy</a><a href="/legal/terms.html">Terms</a><a href="/legal/refund.html">Refund Policy</a><a href="/legal/acceptable-use.html">Acceptable Use</a></nav></div></footer>

@@ -4,6 +4,10 @@ import { mountContacts } from "./modules/contacts/contacts.js";
 
 import { mountInbox } from "./modules/inbox/inbox.js";
 
+import { mountTemplates } from "./modules/templates/templates.js";
+
+const templates = mountTemplates(document.querySelector("#templates-workspace"));
+const templatesLink = document.querySelector("#templates-link");
 const inbox = mountInbox(document.querySelector("#inbox-workspace"));
 const inboxLink = document.querySelector("#inbox-link");
 const contacts = mountContacts(document.querySelector("#contact-workspace"));
@@ -16,6 +20,8 @@ function routeWorkspace() {
   else contacts.hide();
   if (activeOrganization && !inboxLink.hidden && location.hash === "#inbox") inbox.show(activeOrganization);
   else inbox.hide();
+  if (activeOrganization && !templatesLink.hidden && location.hash === "#templates") templates.show(activeOrganization);
+  else templates.hide();
 }
 
 window.addEventListener("hashchange", routeWorkspace);
@@ -86,6 +92,7 @@ function showNewOrganization() {
   workspaceNav.hidden = true;
   contacts.hide();
   inbox.hide();
+  templates.hide();
   picker.value = "";
   form.reset();
   form.hidden = false;
@@ -103,6 +110,7 @@ async function loadDashboard(id) {
   workspaceNav.hidden = true;
   contacts.hide();
   inbox.hide();
+  templates.hide();
   status.textContent = "Loading organization…";
   form.hidden = true;
   details.hidden = true;
@@ -123,6 +131,7 @@ async function loadDashboard(id) {
     workspaceNav.hidden = false;
     contactsLink.hidden = ["accountant", "agent"].includes(organization.role);
     inboxLink.hidden = !["owner", "administrator", "manager"].includes(organization.role);
+    templatesLink.hidden = !["owner", "administrator", "manager", "marketing"].includes(organization.role);
     routeWorkspace();
     document.querySelector("#workspace-heading").textContent = organization.name;
     document.querySelector("#role").textContent = organization.role;

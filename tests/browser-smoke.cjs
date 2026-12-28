@@ -31,6 +31,14 @@ async function audit(page) {
             created_at: "2025-01-01T12:00:00.000Z" }], next: null
         };
         else if (path.endsWith("/wallet")) data = { available_paise: 10000, reserved_paise: 0, total_paise: 10000 };
+        else if (path.endsWith("/templates/sync")) {
+          assert.equal(request.postDataJSON().senderId, "1234567890");
+          data = { synced: 1, next: null };
+        } else if (path.endsWith("/templates")) data = {
+          senders: [{ id: "1234567890", label: "Support" }], senderId: "1234567890", canSync: true,
+          items: [{ name: "order_update", language: "en_US", category: "UTILITY", status: "APPROVED",
+            components: [{ type: "BODY", text: "Your order is ready." }] }]
+        };
         else if (path.endsWith("/inbox/reply")) {
           assert.equal(request.postDataJSON().body, "Browser test reply");
           data = { status: "submitted" };
@@ -90,6 +98,11 @@ async function audit(page) {
       await audit(page);
       await page.getByRole("button", { name: "Send reply" }).click();
       await page.getByText("Reply submitted.").waitFor();
+      await page.getByRole("link", { name: "Templates", exact: true }).click();
+      await page.getByText("Your order is ready.").waitFor();
+      await audit(page);
+      await page.getByRole("button", { name: "Synchronize templates", exact: true }).click();
+      await page.getByText("Synchronized 1 templates.").waitFor();
       await page.getByRole("button", { name: "New organization" }).click();
       assert.equal(await page.getByLabel("Business name").evaluate(input => input === document.activeElement), true);
       assert.equal(await fits(), true);

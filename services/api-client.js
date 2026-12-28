@@ -7,7 +7,7 @@ export function session(token) {
   return sessionStorage.getItem(key);
 }
 
-export async function api(path, { method = "GET", data } = {}) {
+export async function api(path, { method = "GET", data, timeoutMs = 10000 } = {}) {
   const headers = new Headers({ Accept: "application/json" });
   const token = session();
   if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -15,7 +15,7 @@ export async function api(path, { method = "GET", data } = {}) {
   let response;
   try {
     response = await fetch(base + path, {
-      method, headers, credentials: "omit", signal: AbortSignal.timeout(10000),
+      method, headers, credentials: "omit", signal: AbortSignal.timeout(timeoutMs),
       body: data === undefined ? undefined : JSON.stringify(data)
     });
   } catch {

@@ -1,6 +1,17 @@
 const { chromium } = require(process.env.CONNECT_PLAYWRIGHT_MODULE || "playwright-core");
 const assert = require("node:assert/strict");
 
+async function audit(page) {
+  const source = process.env.CONNECT_AXE_SCRIPT;
+  if (!source) return;
+  await page.addScriptTag({ path: source });
+  const violations = await page.evaluate(async () => {
+    const result = await window.axe.run({ runOnly: ["wcag2a", "wcag2aa", "wcag21aa"] });
+    return result.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) }));
+  });
+  assert.deepEqual(violations, []);
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CONNECT_CHROMIUM || "/usr/bin/chromium", args: ["--no-sandbox"] });
   try {
@@ -24,11 +35,13 @@ const assert = require("node:assert/strict");
       });
       await page.goto("http://127.0.0.1:3100/");
       assert.equal(await page.locator("h1").count(), 1);
+      await audit(page);
       await page.getByRole("button", { name: "Light theme" }).click();
       assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
       const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
       assert.equal(await fits(), true);
       await page.getByRole("link", { name: "Open your workspace" }).click();
+      await audit(page);
       await page.getByLabel("Username").fill("test-user");
       await page.getByLabel("Password").fill("test-only");
       await page.getByRole("button", { name: "Sign in" }).click();
@@ -37,6 +50,7 @@ const assert = require("node:assert/strict");
       await page.getByRole("link", { name: "Contacts" }).click();
       await page.getByRole("cell", { name: "Test contact", exact: true }).waitFor();
       assert.equal(await page.getByRole("table", { name: "Organization contacts" }).count(), 1);
+      await audit(page);
       await page.getByRole("button", { name: "New organization" }).click();
       assert.equal(await page.getByLabel("Business name").evaluate(input => input === document.activeElement), true);
       assert.equal(await fits(), true);

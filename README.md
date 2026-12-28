@@ -17,3 +17,5 @@ The static workspace defaults to the canonical NDC API URL in `services/api-clie
 ## Release configuration
 
 The proposed Pages project is `ndcconnect`, custom domain `connect.nextdimensioncustoms.in`, output repository root and no build command. Review automatic Pages Git integration before pushing. Keep commercial launch disabled until the backend and applicable product policies pass staging review. The account recovery and legal pages currently show availability or publication status. See the backend's `ndcconnect/DEVELOPMENT_PROGRESS.md` for outstanding gates.
+
+The optional browser test uses local Chromium and `playwright-core`. With the static HTTP server running, set `CONNECT_PLAYWRIGHT_MODULE` to your installed Playwright module path and run `node tests/browser-smoke.cjs`. Set `CONNECT_AXE_SCRIPT` to your local axe-core browser script for automated WCAG checks. The browser test intercepts calls to the NDC API.

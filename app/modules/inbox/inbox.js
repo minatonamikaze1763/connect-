@@ -102,7 +102,7 @@ export function mountInbox(section) {
       if (draft !== pending) return;
       status.textContent = ["sending", "uncertain"].includes(result.status)
         ? "Delivery is unconfirmed. Check the conversation before sending again."
-        : result.status === "failed" ? "WhatsApp rejected this reply." : "Reply submitted.";
+         : result.status === "failed" ? "WhatsApp rejected this reply." : result.status === "queued" ? "Reply queued." : "Reply submitted.";
       form.reset();
       draft = undefined;
       expanded = false;

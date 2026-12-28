@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://connect.facebook.net/en_US/sdk.js; style-src 'self'; connect-src https://server.nextdimensioncustoms.in https://graph.facebook.com https://www.facebook.com; frame-src https://www.facebook.com https://web.facebook.com; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://connect.facebook.net/en_US/sdk.js https://checkout.razorpay.com/v1/checkout.js; style-src 'self'; connect-src https://server.nextdimensioncustoms.in https://graph.facebook.com https://www.facebook.com https://api.razorpay.com; frame-src https://www.facebook.com https://web.facebook.com https://api.razorpay.com https://checkout.razorpay.com; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()

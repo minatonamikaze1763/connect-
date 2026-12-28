@@ -23,7 +23,7 @@
 </form>
 </details></aside>
 <div><section class="card"><h1 id="workspace-heading">Workspace</h1><p id="status" role="status"></p>
-<nav id="workspace-nav" aria-label="Organization" hidden><a href="#overview">Overview</a><a href="#contacts" id="contacts-link">Contacts</a> <a href="#inbox" id="inbox-link">Inbox</a> <a href="#templates" id="templates-link">Templates</a> <a href="#team" id="team-link">Team</a> <a href="#whatsapp" id="whatsapp-link">WhatsApp setup</a></nav>
+<nav id="workspace-nav" aria-label="Organization" hidden><a href="#overview">Overview</a><a href="#contacts" id="contacts-link">Contacts</a> <a href="#inbox" id="inbox-link">Inbox</a> <a href="#templates" id="templates-link">Templates</a> <a href="#team" id="team-link">Team</a> <a href="#whatsapp" id="whatsapp-link">WhatsApp setup</a> <a href="#campaigns" id="campaigns-link">Campaigns</a></nav>
 <dl id="details" hidden><dt>Role</dt><dd id="role"></dd><dt>Status</dt><dd id="state"></dd></dl>
 <section id="contact-metrics" hidden>
 <h2>Contact activity</h2>
@@ -56,6 +56,16 @@
 <ol aria-label="Wallet transactions"></ol>
 <button type="button" id="wallet-older" hidden>Load older transactions</button>
 </details>
+<section id="recharge-workspace" hidden aria-labelledby="recharge-title">
+<h3 id="recharge-title">Wallet recharges</h3>
+<form hidden>
+<label>Credits in INR<input name="amount" inputmode="decimal" required></label>
+<p>GST is added to the amount shown in checkout.</p>
+<button type="submit">Recharge wallet</button>
+</form>
+<p role="status"></p>
+<ul aria-label="Wallet recharges"></ul>
+</section>
 </section>
 <form id="business" hidden>
 <label>Business name<input name="name" required maxlength="120"></label>
@@ -156,6 +166,20 @@
 <button id="whatsapp-launch" type="button" hidden>Continue with Meta</button>
 <p role="status"></p>
 <ul aria-label="WhatsApp accounts and senders"></ul>
+</section>
+<section id="campaign-workspace" hidden aria-labelledby="campaign-heading">
+<h2 id="campaign-heading">Campaign drafts</h2>
+<form hidden>
+<label>Campaign name<input name="name" maxlength="120" required></label>
+<label for="campaign-sender">Campaign sender</label><select id="campaign-sender" name="senderId" required></select>
+<label for="campaign-template">Approved template</label><select id="campaign-template" name="templateId" required></select>
+<label for="campaign-audience">Recipients with consent</label><select id="campaign-audience" name="recipients" multiple size="6" required></select>
+<p>Select from up to 100 recent contacts.</p>
+<button type="submit">Estimate campaign</button><button id="campaign-save" type="button" disabled>Save campaign draft</button>
+</form>
+<pre class="template-preview"></pre>
+<p role="status"></p>
+<ul aria-label="Saved campaign drafts"></ul>
 </section>
 </div></main>
 <footer><div class="wrap">NEXT DIMENSION CUSTOMS<nav aria-label="Company and policies"><a href="/pages/contact/">Contact</a><a href="/pages/faq/">FAQ</a><a href="/legal/privacy.html">Privacy Policy</a><a href="/legal/terms.html">Terms</a><a href="/legal/refund.html">Refund Policy</a><a href="/legal/acceptable-use.html">Acceptable Use</a></nav></div></footer>

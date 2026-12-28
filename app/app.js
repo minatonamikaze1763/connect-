@@ -12,6 +12,10 @@ import { mountWhatsApp } from "./modules/whatsapp/setup.js";
 
 import { mountTemplateDrafts } from "./modules/templates/drafts.js";
 
+import { mountCampaigns } from "./modules/campaigns/drafts.js";
+
+const campaigns = mountCampaigns(document.querySelector("#campaign-workspace"));
+const campaignsLink = document.querySelector("#campaigns-link");
 const templateDrafts = mountTemplateDrafts(document.querySelector("#template-drafts-workspace"));
 const whatsapp = mountWhatsApp(document.querySelector("#whatsapp-workspace"));
 const whatsappLink = document.querySelector("#whatsapp-link");
@@ -40,6 +44,8 @@ function routeWorkspace() {
   else team.hide();
   if (activeOrganization && !whatsappLink.hidden && location.hash === "#whatsapp") whatsapp.show(activeOrganization);
   else whatsapp.hide();
+  if (activeOrganization && !campaignsLink.hidden && location.hash === "#campaigns") campaigns.show(activeOrganization);
+  else campaigns.hide();
 }
 
 window.addEventListener("hashchange", routeWorkspace);
@@ -51,6 +57,10 @@ const create = document.querySelector("#create");
 const details = document.querySelector("#details");
 const messageMetricsSection = document.querySelector("#message-metrics");
 const contactMetricsSection = document.querySelector("#contact-metrics");
+import { mountRecharge } from "./modules/wallet/recharge.js";
+
+const recharge = mountRecharge(document.querySelector("#recharge-workspace"),
+  () => activeOrganization && loadWallet(activeOrganization.id, viewRequest));
 const wallet = document.querySelector("#wallet");
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 const walletHistory = document.querySelector("#wallet-history");
@@ -115,6 +125,7 @@ function showNewOrganization() {
   templateDrafts.hide();
   team.hide();
   whatsapp.hide();
+  campaigns.hide();
   picker.value = "";
   form.reset();
   form.hidden = false;
@@ -123,6 +134,7 @@ function showNewOrganization() {
   messageMetricsSection.hidden = true;
   wallet.hidden = true;
   clearWalletHistory();
+  recharge.hide();
   document.querySelector("#workspace-heading").textContent = "Create an organization";
 }
 
@@ -137,6 +149,7 @@ async function loadDashboard(id) {
   templateDrafts.hide();
   team.hide();
   whatsapp.hide();
+  campaigns.hide();
   status.textContent = "Loading organization…";
   form.hidden = true;
   details.hidden = true;
@@ -144,6 +157,7 @@ async function loadDashboard(id) {
   messageMetricsSection.hidden = true;
   wallet.hidden = true;
   clearWalletHistory();
+  recharge.hide();
   try {
     const { organization, contactMetrics, messageMetrics } = await api(`/dashboard?organizationId=${encodeURIComponent(id)}`);
     if (request !== viewRequest) return;
@@ -167,6 +181,7 @@ async function loadDashboard(id) {
     templatesLink.hidden = !["owner", "administrator", "manager", "marketing"].includes(organization.role);
     teamLink.hidden = !["owner", "administrator"].includes(organization.role);
     whatsappLink.hidden = !["owner", "administrator"].includes(organization.role);
+    campaignsLink.hidden = !["owner", "administrator", "manager", "marketing"].includes(organization.role);
     routeWorkspace();
     document.querySelector("#workspace-heading").textContent = organization.name;
     document.querySelector("#role").textContent = organization.role;
@@ -176,6 +191,7 @@ async function loadDashboard(id) {
     details.hidden = false;
     status.textContent = "";
     if (["owner", "administrator", "accountant"].includes(organization.role)) {
+      recharge.show(organization);
       await loadWallet(id, request);
     }
   } catch (error) {

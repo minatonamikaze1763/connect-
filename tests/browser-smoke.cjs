@@ -1,0 +1,50 @@
+const { chromium } = require(process.env.CONNECT_PLAYWRIGHT_MODULE || "playwright-core");
+const assert = require("node:assert/strict");
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CONNECT_CHROMIUM || "/usr/bin/chromium", args: ["--no-sandbox"] });
+  try {
+    for (const width of [390, 768, 1440]) {
+      const page = await browser.newPage({ viewport: { width, height: 850 } });
+      const errors = [];
+      page.on("pageerror", error => errors.push(error.message));
+      await page.route("https://server.nextdimensioncustoms.in/**", async route => {
+        const request = route.request();
+        const path = new URL(request.url()).pathname;
+        let data;
+        if (path.endsWith("/auth/login")) data = { token: "test-only" };
+        else if (path.endsWith("/organizations")) data = [{ id: "test-org", name: "Browser test organization", status: "active" }];
+        else if (path.endsWith("/dashboard")) data = { organization: { name: "Browser test organization", role: "owner", status: "active" } };
+        else if (path.endsWith("/wallet")) data = { available_paise: 10000, reserved_paise: 0, total_paise: 10000 };
+        else if (path.endsWith("/contacts")) data = {
+          total: 1, page: 1, size: 25, items: [{ id: "test-contact", name: "Test contact", phone: "+919876543210" }]
+        };
+        else return route.abort();
+        await route.fulfill({ json: { success: true, data } });
+      });
+      await page.goto("http://127.0.0.1:3100/");
+      assert.equal(await page.locator("h1").count(), 1);
+      await page.getByRole("button", { name: "Light theme" }).click();
+      assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+      const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+      assert.equal(await fits(), true);
+      await page.getByRole("link", { name: "Open your workspace" }).click();
+      await page.getByLabel("Username").fill("test-user");
+      await page.getByLabel("Password").fill("test-only");
+      await page.getByRole("button", { name: "Sign in" }).click();
+      await page.getByRole("heading", { name: "Browser test organization" }).waitFor();
+      await page.locator("#wallet-available").getByText("₹100.00").waitFor();
+      await page.getByRole("link", { name: "Contacts" }).click();
+      await page.getByRole("cell", { name: "Test contact", exact: true }).waitFor();
+      assert.equal(await page.getByRole("table", { name: "Organization contacts" }).count(), 1);
+      await page.getByRole("button", { name: "New organization" }).click();
+      assert.equal(await page.getByLabel("Business name").evaluate(input => input === document.activeElement), true);
+      assert.equal(await fits(), true);
+      assert.deepEqual(errors, []);
+      console.log(`Chromium smoke passed at ${width}px (intercepted Connect API)`);
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

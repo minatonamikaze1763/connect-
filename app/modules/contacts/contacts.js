@@ -1,6 +1,8 @@
 import { api } from "../../../services/api-client.js";
 import { renderRows } from "../../../components/tables/data-table.js";
 
+import { parseContacts, contactCsv } from "./csv.js";
+
 export function mountContacts(section) {
   const status = section.querySelector('[role="status"]');
   const results = section.querySelector("tbody");
@@ -11,6 +13,12 @@ export function mountContacts(section) {
   const next = section.querySelector("#contacts-next");
   const size = section.querySelector("#contacts-size");
   const sort = section.querySelector("#contacts-sort");
+  const transfer = section.querySelector("#contact-transfer");
+  const importForm = section.querySelector("#contact-import");
+  const transferStatus = section.querySelector("#contact-transfer-status");
+  const fileInput = importForm.elements.namedItem("file");
+  const confirmImport = section.querySelector("#contact-import-confirm");
+  let reviewed;
   let organization;
   let page = 1;
   let editId;
@@ -74,6 +82,7 @@ export function mountContacts(section) {
     const request = ++latest;
     const writable = ["owner", "administrator", "manager", "marketing"].includes(organization.role);
     form.hidden = !writable;
+    transfer.hidden = !writable;
     results.replaceChildren();
     previous.disabled = true;
     next.disabled = true;
@@ -100,6 +109,74 @@ export function mountContacts(section) {
       if (request === latest) status.textContent = error.message;
     }
   }
+
+  function clearPreview() {
+    reviewed = undefined;
+    confirmImport.disabled = true;
+    transferStatus.textContent = "";
+  }
+
+  fileInput.addEventListener("change", clearPreview);
+  importForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    clearPreview();
+    const org = organization;
+    const file = fileInput.files[0];
+    try {
+      if (!file || file.size > 128 * 1024) throw new Error("Choose a CSV file up to 128 KB.");
+      const rows = parseContacts(await file.text());
+      if (org !== organization || file !== fileInput.files[0]) return;
+      const result = await api(endpoint("import"), { method: "POST", data: { rows, preview: true } });
+      if (org !== organization || file !== fileInput.files[0]) return;
+      if (result.errors.length) throw new Error(`Invalid contact rows: ${result.errors.join(", ")}.`);
+      transferStatus.textContent = `${result.eligible} ready to import. ${result.skipped} duplicates will be skipped.`;
+      reviewed = rows;
+      confirmImport.disabled = !result.eligible;
+    } catch (error) {
+      if (org === organization) transferStatus.textContent = error.message;
+    }
+  });
+  confirmImport.addEventListener("click", async () => {
+    const rows = reviewed;
+    if (!rows) return;
+    clearPreview();
+    const org = organization;
+    try {
+      const result = await api(endpoint("import"), { method: "POST", data: { rows, preview: false } });
+      if (org !== organization) return;
+      transferStatus.textContent = `${result.imported} imported. ${result.skipped} skipped.`;
+      page = 1;
+      await load();
+    } catch (error) {
+      if (org === organization) transferStatus.textContent = error.message;
+    }
+  });
+  section.querySelector("#contact-export").addEventListener("click", async event => {
+    const button = event.currentTarget;
+    const org = organization;
+    button.disabled = true;
+    let after = "";
+    const rows = [];
+    try {
+      do {
+        const result = await api(`${endpoint("export")}&after=${encodeURIComponent(after)}`);
+        if (org !== organization) return;
+        rows.push(...result.items);
+        after = result.next;
+      } while (after);
+      const url = URL.createObjectURL(new Blob([contactCsv(rows)], { type: "text/csv" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "ndc-connect-contacts.csv";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      transferStatus.textContent = `Exported ${rows.length} contacts.`;
+    } catch (error) {
+      if (org === organization) transferStatus.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   search.addEventListener("submit", event => { event.preventDefault(); page = 1; load(); });
   for (const input of [size, sort]) input.addEventListener("change", () => { page = 1; load(); });
@@ -139,6 +216,8 @@ export function mountContacts(section) {
     show(active) {
       if (active.id !== organization?.id) {
         search.reset();
+        importForm.reset();
+        clearPreview();
         resetForm();
         page = 1;
       }
@@ -148,6 +227,8 @@ export function mountContacts(section) {
     },
     hide() {
       latest += 1;
+      importForm.reset();
+      clearPreview();
       organization = undefined;
       results.replaceChildren();
       resetForm();

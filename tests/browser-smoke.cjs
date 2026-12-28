@@ -27,6 +27,13 @@ async function audit(page) {
         else if (path.endsWith("/organizations")) data = [{ id: "test-org", name: "Browser test organization", status: "active" }];
         else if (path.endsWith("/dashboard")) data = { organization: { name: "Browser test organization", role: "owner", status: "active" } };
         else if (path.endsWith("/wallet")) data = { available_paise: 10000, reserved_paise: 0, total_paise: 10000 };
+        else if (path.endsWith("/contacts/import")) {
+          const { preview, rows } = request.postDataJSON();
+          assert.deepEqual(rows, [{ name: "Test, Import", phone: "+919876543211" }]);
+          data = preview ? { errors: [], eligible: 1, skipped: 0 } : { errors: [], imported: 1, skipped: 0 };
+        } else if (path.endsWith("/contacts/export")) data = {
+          items: [{ name: "=unsafe", phone: "+919876543211" }], next: null
+        };
         else if (path.endsWith("/contacts")) data = {
           total: 1, page: 1, size: 25, items: [{ id: "test-contact", name: "Test contact", phone: "+919876543210" }]
         };
@@ -51,6 +58,18 @@ async function audit(page) {
       await page.getByRole("cell", { name: "Test contact", exact: true }).waitFor();
       assert.equal(await page.getByRole("table", { name: "Organization contacts" }).count(), 1);
       await audit(page);
+      await page.getByLabel("CSV file").setInputFiles({
+        name: "contacts.csv", mimeType: "text/csv", buffer: Buffer.from('name,phone\r\n"Test, Import",+919876543211')
+      });
+      await page.getByRole("button", { name: "Preview import" }).click();
+      await page.getByText("1 ready to import.", { exact: false }).waitFor();
+      await page.getByRole("button", { name: "Import contacts" }).click();
+      await page.getByText("1 imported. 0 skipped.").waitFor();
+      const downloadEvent = page.waitForEvent("download");
+      await page.getByRole("button", { name: "Download CSV" }).click();
+      const download = await downloadEvent;
+      const { readFile } = require("node:fs/promises");
+      assert.match(await readFile(await download.path(), "utf8"), /'=unsafe/);
       await page.getByRole("button", { name: "New organization" }).click();
       assert.equal(await page.getByLabel("Business name").evaluate(input => input === document.activeElement), true);
       assert.equal(await fits(), true);

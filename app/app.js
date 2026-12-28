@@ -22,6 +22,7 @@ const form = document.querySelector("#business");
 const status = document.querySelector("#status");
 const create = document.querySelector("#create");
 const details = document.querySelector("#details");
+const contactMetricsSection = document.querySelector("#contact-metrics");
 const wallet = document.querySelector("#wallet");
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 let activeId;
@@ -37,6 +38,7 @@ function showNewOrganization() {
   form.reset();
   form.hidden = false;
   details.hidden = true;
+  contactMetricsSection.hidden = true;
   wallet.hidden = true;
   document.querySelector("#workspace-heading").textContent = "Create an organization";
 }
@@ -50,14 +52,21 @@ async function loadDashboard(id) {
   status.textContent = "Loading organization…";
   form.hidden = true;
   details.hidden = true;
+  contactMetricsSection.hidden = true;
   wallet.hidden = true;
   try {
-    const { organization } = await api(`/dashboard?organizationId=${encodeURIComponent(id)}`);
+    const { organization, contactMetrics } = await api(`/dashboard?organizationId=${encodeURIComponent(id)}`);
     if (request !== viewRequest) return;
+    if (contactMetrics) {
+      for (const field of ["total", "consented", "optedOut"]) {
+        document.querySelector(`#contact-metric-${field}`).textContent = contactMetrics[field];
+      }
+      contactMetricsSection.hidden = false;
+    }
     activeId = organization.id;
     activeOrganization = organization;
     workspaceNav.hidden = false;
-    contactsLink.hidden = organization.role === "accountant";
+    contactsLink.hidden = ["accountant", "agent"].includes(organization.role);
     routeWorkspace();
     document.querySelector("#workspace-heading").textContent = organization.name;
     document.querySelector("#role").textContent = organization.role;

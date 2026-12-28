@@ -6,6 +6,10 @@ import { mountInbox } from "./modules/inbox/inbox.js";
 
 import { mountTemplates } from "./modules/templates/templates.js";
 
+import { mountTeam } from "./modules/team/team.js";
+
+const team = mountTeam(document.querySelector("#team-workspace"));
+const teamLink = document.querySelector("#team-link");
 const templates = mountTemplates(document.querySelector("#templates-workspace"));
 const templatesLink = document.querySelector("#templates-link");
 const inbox = mountInbox(document.querySelector("#inbox-workspace"));
@@ -22,6 +26,8 @@ function routeWorkspace() {
   else inbox.hide();
   if (activeOrganization && !templatesLink.hidden && location.hash === "#templates") templates.show(activeOrganization);
   else templates.hide();
+  if (activeOrganization && !teamLink.hidden && location.hash === "#team") team.show(activeOrganization);
+  else team.hide();
 }
 
 window.addEventListener("hashchange", routeWorkspace);
@@ -31,6 +37,7 @@ const form = document.querySelector("#business");
 const status = document.querySelector("#status");
 const create = document.querySelector("#create");
 const details = document.querySelector("#details");
+const messageMetricsSection = document.querySelector("#message-metrics");
 const contactMetricsSection = document.querySelector("#contact-metrics");
 const wallet = document.querySelector("#wallet");
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
@@ -93,11 +100,13 @@ function showNewOrganization() {
   contacts.hide();
   inbox.hide();
   templates.hide();
+  team.hide();
   picker.value = "";
   form.reset();
   form.hidden = false;
   details.hidden = true;
   contactMetricsSection.hidden = true;
+  messageMetricsSection.hidden = true;
   wallet.hidden = true;
   clearWalletHistory();
   document.querySelector("#workspace-heading").textContent = "Create an organization";
@@ -111,14 +120,16 @@ async function loadDashboard(id) {
   contacts.hide();
   inbox.hide();
   templates.hide();
+  team.hide();
   status.textContent = "Loading organization…";
   form.hidden = true;
   details.hidden = true;
   contactMetricsSection.hidden = true;
+  messageMetricsSection.hidden = true;
   wallet.hidden = true;
   clearWalletHistory();
   try {
-    const { organization, contactMetrics } = await api(`/dashboard?organizationId=${encodeURIComponent(id)}`);
+    const { organization, contactMetrics, messageMetrics } = await api(`/dashboard?organizationId=${encodeURIComponent(id)}`);
     if (request !== viewRequest) return;
     if (contactMetrics) {
       for (const field of ["total", "consented", "optedOut"]) {
@@ -126,12 +137,19 @@ async function loadDashboard(id) {
       }
       contactMetricsSection.hidden = false;
     }
+    if (messageMetrics) {
+      for (const field of ["received", "submitted", "delivered", "read", "failed", "uncertain"]) {
+        document.querySelector(`#message-metric-${field}`).textContent = messageMetrics[field];
+      }
+      messageMetricsSection.hidden = false;
+    }
     activeId = organization.id;
     activeOrganization = organization;
     workspaceNav.hidden = false;
     contactsLink.hidden = ["accountant", "agent"].includes(organization.role);
     inboxLink.hidden = !["owner", "administrator", "manager"].includes(organization.role);
     templatesLink.hidden = !["owner", "administrator", "manager", "marketing"].includes(organization.role);
+    teamLink.hidden = !["owner", "administrator"].includes(organization.role);
     routeWorkspace();
     document.querySelector("#workspace-heading").textContent = organization.name;
     document.querySelector("#role").textContent = organization.role;
@@ -215,3 +233,23 @@ form.addEventListener("submit", async event => {
 });
 if (!session()) location.replace("/auth/login.html");
 else loadOrganizations().catch(error => { status.textContent = error.message; });
+
+const inviteAcceptance = document.querySelector("#accept-invite");
+inviteAcceptance.addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = inviteAcceptance.querySelector("button");
+  const message = inviteAcceptance.querySelector('[role="status"]');
+  button.disabled = true;
+  try {
+    const result = await api("/team/accept", {
+      method: "POST", data: { token: inviteAcceptance.elements.namedItem("token").value.trim() }
+    });
+    inviteAcceptance.reset();
+    await loadOrganizations(result.organizationId);
+    message.textContent = "Invitation accepted.";
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});

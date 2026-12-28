@@ -14,9 +14,16 @@
 <nav aria-label="Primary"><button type="button" data-theme-toggle aria-pressed="false">Light theme</button><button id="logout">Sign out</button></nav>
 </div></header>
 <main class="wrap section workspace">
-<aside class="card"><label for="organization">Organization</label><select id="organization" disabled><option value="">Select an organization</option></select><button id="create" disabled>New organization</button></aside>
+<aside class="card"><label for="organization">Organization</label><select id="organization" disabled><option value="">Select an organization</option></select><button id="create" disabled>New organization</button><details>
+<summary>Accept an invitation</summary>
+<form id="accept-invite">
+<label>Invitation code<input name="token" required maxlength="43" autocomplete="off"></label>
+<button type="submit">Accept invitation</button>
+<p role="status"></p>
+</form>
+</details></aside>
 <div><section class="card"><h1 id="workspace-heading">Workspace</h1><p id="status" role="status"></p>
-<nav id="workspace-nav" aria-label="Organization" hidden><a href="#overview">Overview</a><a href="#contacts" id="contacts-link">Contacts</a> <a href="#inbox" id="inbox-link">Inbox</a> <a href="#templates" id="templates-link">Templates</a></nav>
+<nav id="workspace-nav" aria-label="Organization" hidden><a href="#overview">Overview</a><a href="#contacts" id="contacts-link">Contacts</a> <a href="#inbox" id="inbox-link">Inbox</a> <a href="#templates" id="templates-link">Templates</a> <a href="#team" id="team-link">Team</a></nav>
 <dl id="details" hidden><dt>Role</dt><dd id="role"></dd><dt>Status</dt><dd id="state"></dd></dl>
 <section id="contact-metrics" hidden>
 <h2>Contact activity</h2>
@@ -24,6 +31,17 @@
 <dt>Active contacts</dt><dd id="contact-metric-total"></dd>
 <dt>Recorded consent</dt><dd id="contact-metric-consented"></dd>
 <dt>Opted out</dt><dd id="contact-metric-optedOut"></dd>
+</dl>
+</section>
+<section id="message-metrics" hidden>
+<h2>Messages in the last 30 days</h2>
+<dl>
+<dt>Received</dt><dd id="message-metric-received"></dd>
+<dt>Submitted</dt><dd id="message-metric-submitted"></dd>
+<dt>Delivered</dt><dd id="message-metric-delivered"></dd>
+<dt>Read</dt><dd id="message-metric-read"></dd>
+<dt>Failed</dt><dd id="message-metric-failed"></dd>
+<dt>Uncertain</dt><dd id="message-metric-uncertain"></dd>
 </dl>
 </section>
 <section id="wallet" hidden>
@@ -104,6 +122,17 @@
 <ul aria-label="Synced templates"></ul>
 <button id="template-previous" type="button" disabled>Previous templates</button>
 <button id="template-next" type="button" disabled>Next templates</button>
+</section>
+<section id="team-workspace" hidden aria-labelledby="team-heading">
+<h2 id="team-heading">Team</h2>
+<form>
+<label>Invite NDC username <input name="username" required maxlength="32" autocomplete="off"></label>
+<label for="invite-role">Invitation role</label><select id="invite-role" name="role"></select>
+<button type="submit">Create invitation</button>
+</form>
+<p role="status"></p>
+<output hidden class="invitation-code"></output>
+<ul aria-label="Organization members"></ul>
 </section>
 </div></main>
 <footer><div class="wrap">NEXT DIMENSION CUSTOMS<nav aria-label="Company and policies"><a href="/pages/contact/">Contact</a><a href="/pages/faq/">FAQ</a><a href="/legal/privacy.html">Privacy Policy</a><a href="/legal/terms.html">Terms</a><a href="/legal/refund.html">Refund Policy</a><a href="/legal/acceptable-use.html">Acceptable Use</a></nav></div></footer>

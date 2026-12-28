@@ -25,12 +25,18 @@ async function audit(page) {
         let data;
         if (path.endsWith("/auth/login")) data = { token: "test-only" };
         else if (path.endsWith("/organizations")) data = [{ id: "test-org", name: "Browser test organization", status: "active" }];
-        else if (path.endsWith("/dashboard")) data = { organization: { id: "test-org", name: "Browser test organization", role: "owner", status: "active" } };
+        else if (path.endsWith("/dashboard")) data = { organization: { id: "test-org", name: "Browser test organization", role: "owner", status: "active" },
+          messageMetrics: { received: 9, submitted: 6, delivered: 4, read: 2, failed: 1, uncertain: 0 } };
         else if (path.endsWith("/wallet/transactions")) data = {
           items: [{ reference: "Browser recharge reference", kind: "recharge", amount_paise: 10000,
             created_at: "2025-01-01T12:00:00.000Z" }], next: null
         };
         else if (path.endsWith("/wallet")) data = { available_paise: 10000, reserved_paise: 0, total_paise: 10000 };
+        else if (path.endsWith("/team/accept")) data = { organizationId: "test-org" };
+        else if (path.endsWith("/team/invitations")) {
+          assert.equal(request.postDataJSON().username, "local-user");
+          data = { token: "a".repeat(43), expiresAt: "2030-01-01T12:00:00.000Z" };
+        } else if (path.endsWith("/team")) data = [{ id: "fixture", role: "owner", username: "test-owner", self: true }];
         else if (path.endsWith("/templates/sync")) {
           assert.equal(request.postDataJSON().senderId, "1234567890");
           data = { synced: 1, next: null };
@@ -72,6 +78,7 @@ async function audit(page) {
       await page.getByLabel("Password").fill("test-only");
       await page.getByRole("button", { name: "Sign in" }).click();
       await page.getByRole("heading", { name: "Browser test organization" }).waitFor();
+      await page.locator("#message-metric-received").getByText("9", { exact: true }).waitFor();
       await page.locator("#wallet-available").getByText("₹100.00").waitFor();
       await page.getByText("Wallet transactions", { exact: true }).click();
       await page.getByText("Browser recharge reference", { exact: false }).waitFor();
@@ -103,6 +110,16 @@ async function audit(page) {
       await audit(page);
       await page.getByRole("button", { name: "Synchronize templates", exact: true }).click();
       await page.getByText("Synchronized 1 templates.").waitFor();
+      await page.getByRole("link", { name: "Team", exact: true }).click();
+      await page.getByText("test-owner · owner").waitFor();
+      await audit(page);
+      await page.getByLabel("Invite NDC username").fill("local-user");
+      await page.getByRole("button", { name: "Create invitation" }).click();
+      await page.getByText("a".repeat(43), { exact: true }).waitFor();
+      await page.getByText("Accept an invitation", { exact: true }).click();
+      await page.getByLabel("Invitation code", { exact: true }).fill("a".repeat(43));
+      await page.getByRole("button", { name: "Accept invitation", exact: true }).click();
+      await page.getByText("Invitation accepted.", { exact: true }).waitFor();
       await page.getByRole("button", { name: "New organization" }).click();
       assert.equal(await page.getByLabel("Business name").evaluate(input => input === document.activeElement), true);
       assert.equal(await fits(), true);

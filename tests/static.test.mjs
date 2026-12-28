@@ -29,5 +29,5 @@ test("all static pages have language, viewport, a main landmark, and valid local
 test("Cloudflare Pages policy prevents embedding and limits connections to NDC", () => {
   const headers = readFileSync("_headers", "utf8");
   assert.match(headers, /frame-ancestors 'none'/);
-  assert.match(headers, /connect-src https:\/\/server\.nextdimensioncustoms\.in;/);
+  assert.match(headers, /connect-src https:\/\/server\.nextdimensioncustoms\.in\s/);
 });

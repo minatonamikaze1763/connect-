@@ -8,6 +8,13 @@ import { mountTemplates } from "./modules/templates/templates.js";
 
 import { mountTeam } from "./modules/team/team.js";
 
+import { mountWhatsApp } from "./modules/whatsapp/setup.js";
+
+import { mountTemplateDrafts } from "./modules/templates/drafts.js";
+
+const templateDrafts = mountTemplateDrafts(document.querySelector("#template-drafts-workspace"));
+const whatsapp = mountWhatsApp(document.querySelector("#whatsapp-workspace"));
+const whatsappLink = document.querySelector("#whatsapp-link");
 const team = mountTeam(document.querySelector("#team-workspace"));
 const teamLink = document.querySelector("#team-link");
 const templates = mountTemplates(document.querySelector("#templates-workspace"));
@@ -26,8 +33,13 @@ function routeWorkspace() {
   else inbox.hide();
   if (activeOrganization && !templatesLink.hidden && location.hash === "#templates") templates.show(activeOrganization);
   else templates.hide();
+  if (activeOrganization && ["owner", "administrator"].includes(activeOrganization.role) && location.hash === "#templates") {
+    templateDrafts.show(activeOrganization);
+  } else templateDrafts.hide();
   if (activeOrganization && !teamLink.hidden && location.hash === "#team") team.show(activeOrganization);
   else team.hide();
+  if (activeOrganization && !whatsappLink.hidden && location.hash === "#whatsapp") whatsapp.show(activeOrganization);
+  else whatsapp.hide();
 }
 
 window.addEventListener("hashchange", routeWorkspace);
@@ -100,7 +112,9 @@ function showNewOrganization() {
   contacts.hide();
   inbox.hide();
   templates.hide();
+  templateDrafts.hide();
   team.hide();
+  whatsapp.hide();
   picker.value = "";
   form.reset();
   form.hidden = false;
@@ -120,7 +134,9 @@ async function loadDashboard(id) {
   contacts.hide();
   inbox.hide();
   templates.hide();
+  templateDrafts.hide();
   team.hide();
+  whatsapp.hide();
   status.textContent = "Loading organization…";
   form.hidden = true;
   details.hidden = true;
@@ -150,6 +166,7 @@ async function loadDashboard(id) {
     inboxLink.hidden = !["owner", "administrator", "manager"].includes(organization.role);
     templatesLink.hidden = !["owner", "administrator", "manager", "marketing"].includes(organization.role);
     teamLink.hidden = !["owner", "administrator"].includes(organization.role);
+    whatsappLink.hidden = !["owner", "administrator"].includes(organization.role);
     routeWorkspace();
     document.querySelector("#workspace-heading").textContent = organization.name;
     document.querySelector("#role").textContent = organization.role;

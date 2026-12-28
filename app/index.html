@@ -23,7 +23,7 @@
 </form>
 </details></aside>
 <div><section class="card"><h1 id="workspace-heading">Workspace</h1><p id="status" role="status"></p>
-<nav id="workspace-nav" aria-label="Organization" hidden><a href="#overview">Overview</a><a href="#contacts" id="contacts-link">Contacts</a> <a href="#inbox" id="inbox-link">Inbox</a> <a href="#templates" id="templates-link">Templates</a> <a href="#team" id="team-link">Team</a></nav>
+<nav id="workspace-nav" aria-label="Organization" hidden><a href="#overview">Overview</a><a href="#contacts" id="contacts-link">Contacts</a> <a href="#inbox" id="inbox-link">Inbox</a> <a href="#templates" id="templates-link">Templates</a> <a href="#team" id="team-link">Team</a> <a href="#whatsapp" id="whatsapp-link">WhatsApp setup</a></nav>
 <dl id="details" hidden><dt>Role</dt><dd id="role"></dd><dt>Status</dt><dd id="state"></dd></dl>
 <section id="contact-metrics" hidden>
 <h2>Contact activity</h2>
@@ -123,6 +123,22 @@
 <button id="template-previous" type="button" disabled>Previous templates</button>
 <button id="template-next" type="button" disabled>Next templates</button>
 </section>
+<section id="template-drafts-workspace" hidden aria-labelledby="template-drafts-title">
+<h2 id="template-drafts-title">Template drafts</h2>
+<form hidden>
+<label for="draft-sender">Draft sender</label><select id="draft-sender" name="senderId" required></select>
+<label>Template name<input name="name" maxlength="512" pattern="[a-z0-9_]+" required></label>
+<label>Template language<input name="language" maxlength="6" placeholder="en_US" required></label>
+<label for="draft-category">Template category</label><select id="draft-category" name="category">
+<option value="UTILITY">Utility</option><option value="MARKETING">Marketing</option></select>
+<label>Template body<textarea name="body" maxlength="1024" required></textarea></label>
+<p>Text-only templates. Use lowercase letters, numbers, or underscores in the name.</p>
+<button type="submit">Save draft</button><button type="button" id="draft-clear">New draft</button>
+</form>
+<h3>Preview</h3><pre class="template-preview"></pre>
+<p role="status"></p>
+<ul aria-label="Template drafts"></ul>
+</section>
 <section id="team-workspace" hidden aria-labelledby="team-heading">
 <h2 id="team-heading">Team</h2>
 <form>
@@ -133,6 +149,13 @@
 <p role="status"></p>
 <output hidden class="invitation-code"></output>
 <ul aria-label="Organization members"></ul>
+</section>
+<section id="whatsapp-workspace" hidden aria-labelledby="whatsapp-heading">
+<h2 id="whatsapp-heading">WhatsApp accounts and senders</h2>
+<button id="whatsapp-prepare" type="button" hidden>Connect WhatsApp account</button>
+<button id="whatsapp-launch" type="button" hidden>Continue with Meta</button>
+<p role="status"></p>
+<ul aria-label="WhatsApp accounts and senders"></ul>
 </section>
 </div></main>
 <footer><div class="wrap">NEXT DIMENSION CUSTOMS<nav aria-label="Company and policies"><a href="/pages/contact/">Contact</a><a href="/pages/faq/">FAQ</a><a href="/legal/privacy.html">Privacy Policy</a><a href="/legal/terms.html">Terms</a><a href="/legal/refund.html">Refund Policy</a><a href="/legal/acceptable-use.html">Acceptable Use</a></nav></div></footer>

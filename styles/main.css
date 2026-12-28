@@ -81,3 +81,4 @@ input[type="checkbox"] { width: auto; }
 }
 fieldset { display: grid; gap: 8px; border: 1px solid var(--border); border-radius: 8px; }
 .invitation-code { overflow-wrap: anywhere; }
+.template-preview { white-space: pre-wrap; overflow-wrap: anywhere; }

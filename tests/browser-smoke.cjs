@@ -25,9 +25,20 @@ async function audit(page) {
         let data;
         if (path.endsWith("/auth/login")) data = { token: "test-only" };
         else if (path.endsWith("/organizations")) data = [{ id: "test-org", name: "Browser test organization", status: "active" }];
-        else if (path.endsWith("/dashboard")) data = { organization: { name: "Browser test organization", role: "owner", status: "active" } };
+        else if (path.endsWith("/dashboard")) data = { organization: { id: "test-org", name: "Browser test organization", role: "owner", status: "active" } };
+        else if (path.endsWith("/wallet/transactions")) data = {
+          items: [{ reference: "Browser recharge reference", kind: "recharge", amount_paise: 10000,
+            created_at: "2025-01-01T12:00:00.000Z" }], next: null
+        };
         else if (path.endsWith("/wallet")) data = { available_paise: 10000, reserved_paise: 0, total_paise: 10000 };
-        else if (path.endsWith("/contacts/import")) {
+        else if (path.endsWith("/inbox/reply")) {
+          assert.equal(request.postDataJSON().body, "Browser test reply");
+          data = { status: "submitted" };
+        } else if (path.endsWith("/inbox")) {
+          data = new URL(request.url()).searchParams.has("senderId")
+            ? { messages: [{ direction: "inbound", status: "received", body: "Browser test message", created_at: "2025-01-01T12:00:00.000Z" }], canSend: true }
+            : { threads: [{ sender_id: "1234567890", phone: "+919876543211", label: "Support" }] };
+        } else if (path.endsWith("/contacts/import")) {
           const { preview, rows } = request.postDataJSON();
           assert.deepEqual(rows, [{ name: "Test, Import", phone: "+919876543211" }]);
           data = preview ? { errors: [], eligible: 1, skipped: 0 } : { errors: [], imported: 1, skipped: 0 };
@@ -54,6 +65,8 @@ async function audit(page) {
       await page.getByRole("button", { name: "Sign in" }).click();
       await page.getByRole("heading", { name: "Browser test organization" }).waitFor();
       await page.locator("#wallet-available").getByText("₹100.00").waitFor();
+      await page.getByText("Wallet transactions", { exact: true }).click();
+      await page.getByText("Browser recharge reference", { exact: false }).waitFor();
       await page.getByRole("link", { name: "Contacts" }).click();
       await page.getByRole("cell", { name: "Test contact", exact: true }).waitFor();
       assert.equal(await page.getByRole("table", { name: "Organization contacts" }).count(), 1);
@@ -70,6 +83,13 @@ async function audit(page) {
       const download = await downloadEvent;
       const { readFile } = require("node:fs/promises");
       assert.match(await readFile(await download.path(), "utf8"), /'=unsafe/);
+      await page.getByRole("link", { name: "Inbox", exact: true }).click();
+      await page.getByLabel("Conversation", { exact: true }).selectOption("1234567890:+919876543211");
+      await page.getByText("Browser test message").waitFor();
+      await page.getByLabel("Reply", { exact: true }).fill("Browser test reply");
+      await audit(page);
+      await page.getByRole("button", { name: "Send reply" }).click();
+      await page.getByText("Reply submitted.").waitFor();
       await page.getByRole("button", { name: "New organization" }).click();
       assert.equal(await page.getByLabel("Business name").evaluate(input => input === document.activeElement), true);
       assert.equal(await fits(), true);

@@ -2,17 +2,20 @@ import { api, session } from "../services/api-client.js";
 
 import { mountContacts } from "./modules/contacts/contacts.js";
 
+import { mountInbox } from "./modules/inbox/inbox.js";
+
+const inbox = mountInbox(document.querySelector("#inbox-workspace"));
+const inboxLink = document.querySelector("#inbox-link");
 const contacts = mountContacts(document.querySelector("#contact-workspace"));
 const workspaceNav = document.querySelector("#workspace-nav");
 const contactsLink = document.querySelector("#contacts-link");
 let activeOrganization;
 
 function routeWorkspace() {
-  if (!activeOrganization || contactsLink.hidden || location.hash !== "#contacts") {
-    contacts.hide();
-    return;
-  }
-  contacts.show(activeOrganization);
+  if (activeOrganization && !contactsLink.hidden && location.hash === "#contacts") contacts.show(activeOrganization);
+  else contacts.hide();
+  if (activeOrganization && !inboxLink.hidden && location.hash === "#inbox") inbox.show(activeOrganization);
+  else inbox.hide();
 }
 
 window.addEventListener("hashchange", routeWorkspace);
@@ -25,6 +28,54 @@ const details = document.querySelector("#details");
 const contactMetricsSection = document.querySelector("#contact-metrics");
 const wallet = document.querySelector("#wallet");
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
+const walletHistory = document.querySelector("#wallet-history");
+const walletHistoryStatus = document.querySelector("#wallet-history-status");
+const olderTransactions = document.querySelector("#wallet-older");
+const transactionList = walletHistory.querySelector("ol");
+let walletCursor;
+
+async function loadTransactions(cursor) {
+  const organization = activeOrganization;
+  if (!organization) return;
+  olderTransactions.disabled = true;
+  const params = new URLSearchParams({ organizationId: organization.id, ...cursor });
+  try {
+    const { items, next } = await api(`/wallet/transactions?${params}`);
+    if (organization !== activeOrganization || !walletHistory.open) return;
+    if (!cursor) transactionList.replaceChildren();
+    for (const entry of items) {
+      const row = document.createElement("li");
+      row.textContent = `${new Date(entry.created_at).toLocaleString()} · ${entry.kind} · ${money.format(entry.amount_paise / 100)} · ${entry.reference}`;
+      transactionList.append(row);
+    }
+    walletCursor = next;
+    olderTransactions.hidden = !next;
+    walletHistoryStatus.textContent = transactionList.childElementCount ? "" : "No wallet transactions yet.";
+  } catch (error) {
+    if (organization === activeOrganization) walletHistoryStatus.textContent = error.message;
+  } finally {
+    olderTransactions.disabled = false;
+  }
+}
+
+function clearWalletHistory() {
+  walletHistory.open = false;
+  walletCursor = null;
+  transactionList.replaceChildren();
+  olderTransactions.hidden = true;
+  walletHistoryStatus.textContent = "";
+}
+
+walletHistory.addEventListener("toggle", () => {
+  if (walletHistory.open) {
+    walletHistoryStatus.textContent = "Loading transactions…";
+    loadTransactions();
+  }
+});
+olderTransactions.addEventListener("click", () => {
+  if (walletCursor) loadTransactions(walletCursor);
+});
+
 let activeId;
 let viewRequest = 0;
 
@@ -34,12 +85,14 @@ function showNewOrganization() {
   activeOrganization = undefined;
   workspaceNav.hidden = true;
   contacts.hide();
+  inbox.hide();
   picker.value = "";
   form.reset();
   form.hidden = false;
   details.hidden = true;
   contactMetricsSection.hidden = true;
   wallet.hidden = true;
+  clearWalletHistory();
   document.querySelector("#workspace-heading").textContent = "Create an organization";
 }
 
@@ -49,11 +102,13 @@ async function loadDashboard(id) {
   activeOrganization = undefined;
   workspaceNav.hidden = true;
   contacts.hide();
+  inbox.hide();
   status.textContent = "Loading organization…";
   form.hidden = true;
   details.hidden = true;
   contactMetricsSection.hidden = true;
   wallet.hidden = true;
+  clearWalletHistory();
   try {
     const { organization, contactMetrics } = await api(`/dashboard?organizationId=${encodeURIComponent(id)}`);
     if (request !== viewRequest) return;
@@ -67,6 +122,7 @@ async function loadDashboard(id) {
     activeOrganization = organization;
     workspaceNav.hidden = false;
     contactsLink.hidden = ["accountant", "agent"].includes(organization.role);
+    inboxLink.hidden = !["owner", "administrator", "manager"].includes(organization.role);
     routeWorkspace();
     document.querySelector("#workspace-heading").textContent = organization.name;
     document.querySelector("#role").textContent = organization.role;

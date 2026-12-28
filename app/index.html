@@ -16,7 +16,7 @@
 <main class="wrap section workspace">
 <aside class="card"><label for="organization">Organization</label><select id="organization" disabled><option value="">Select an organization</option></select><button id="create" disabled>New organization</button></aside>
 <div><section class="card"><h1 id="workspace-heading">Workspace</h1><p id="status" role="status"></p>
-<nav id="workspace-nav" aria-label="Organization" hidden><a href="#overview">Overview</a><a href="#contacts" id="contacts-link">Contacts</a></nav>
+<nav id="workspace-nav" aria-label="Organization" hidden><a href="#overview">Overview</a><a href="#contacts" id="contacts-link">Contacts</a> <a href="#inbox" id="inbox-link">Inbox</a></nav>
 <dl id="details" hidden><dt>Role</dt><dd id="role"></dd><dt>Status</dt><dd id="state"></dd></dl>
 <section id="contact-metrics" hidden>
 <h2>Contact activity</h2>
@@ -32,6 +32,12 @@
 <dt>Reserved</dt><dd id="wallet-reserved"></dd>
 <dt>Total</dt><dd id="wallet-total"></dd></dl>
 <p id="wallet-status" role="status"></p>
+<details id="wallet-history">
+<summary>Wallet transactions</summary>
+<p id="wallet-history-status" role="status"></p>
+<ol aria-label="Wallet transactions"></ol>
+<button type="button" id="wallet-older" hidden>Load older transactions</button>
+</details>
 </section>
 <form id="business" hidden>
 <label>Business name<input name="name" required maxlength="120"></label>
@@ -78,7 +84,19 @@
 </fieldset>
 <label hidden><span><input type="checkbox" name="optOut"> Record an opt-out</span></label>
 <div class="actions"><button class="primary" type="submit">Save contact</button><button id="contact-reset" type="button">Reset</button></div>
-</form></section></div></main>
+</form></section>
+<section id="inbox-workspace" hidden aria-labelledby="inbox-heading">
+<h2 id="inbox-heading">WhatsApp inbox</h2>
+<label for="inbox-conversation">Conversation</label><select id="inbox-conversation"></select>
+<p role="status"></p>
+<button type="button" id="inbox-older" hidden>Load older messages</button>
+<ol class="inbox-history" aria-label="Message history"></ol>
+<form hidden>
+<label>Reply <textarea name="body" maxlength="4096" required></textarea></label>
+<button type="submit" class="primary">Send reply</button>
+</form>
+</section>
+</div></main>
 <footer><div class="wrap">NEXT DIMENSION CUSTOMS<nav aria-label="Company and policies"><a href="/pages/contact/">Contact</a><a href="/pages/faq/">FAQ</a><a href="/legal/privacy.html">Privacy Policy</a><a href="/legal/terms.html">Terms</a><a href="/legal/refund.html">Refund Policy</a><a href="/legal/acceptable-use.html">Acceptable Use</a></nav></div></footer>
 </body>
 </html>
